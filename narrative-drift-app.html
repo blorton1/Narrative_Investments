@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Narrative Drift — Story Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --sidebar-w: 200px;
+  --bg: #ffffff;
+  --sidebar-bg: #ffffff;
+  --border: #e8eaed;
+  --text-primary: #1a1f2e;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+  --accent: #1a1f2e;
+  --card-bg: #ffffff;
+  --hover-bg: #f9fafb;
+  --font-body: 'DM Sans', sans-serif;
+  --font-display: 'DM Serif Display', serif;
+  --tone-confident: #27ae60;
+  --tone-cautious: #e74c3c;
+  --tone-recovering: #e67e22;
+  --tone-analytical: #3498db;
+  --tone-educational: #5b6ef5;
+  --tone-visionary: #27ae60;
+  --tone-pivoting: #f39c12;
+  --tone-defensive: #e74c3c;
+  --tone-optimistic: #27ae60;
+  --tone-neutral: #7f8c8d;
+}
+
+html, body { height: 100%; font-family: var(--font-body); background: var(--bg); color: var(--text-primary); }
+
+/* ── LAYOUT ── */
+#app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ── SIDEBAR ── */
+#sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  background: var(--sidebar-bg);
+  overflow-y: auto;
+  z-index: 10;
+}
+
+.sidebar-brand {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-brand .company-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--text-primary);
+  line-height: 1.3;
+  min-height: 22px;
+}
+.sidebar-brand .company-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  font-weight: 400;
+  min-height: 16px;
+}
+
+.sidebar-nav { padding: 12px 0; flex: 1; }
+.nav-item {
+  display: block;
+  padding: 9px 20px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  transition: color 0.15s, background 0.15s;
+  border-left: 2px solid transparent;
+}
+.nav-item:hover { color: var(--text-primary); background: var(--hover-bg); }
+.nav-item.active { color: var(--text-primary); font-weight: 500; border-left-color: var(--text-primary); }
+
+/* ── MAIN ── */
+#main {
+  flex: 1;
+  overflow-y: auto;
+  background: #fafbfc;
+}
+
+/* ── TICKER HERO ── */
+#ticker-hero {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 32px 48px 28px;
+}
+.ticker-hero-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+.ticker-input-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.ticker-input {
+  font-family: var(--font-body);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--border);
+  padding: 6px 0;
+  width: 200px;
+  outline: none;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: border-color 0.2s;
+}
+.ticker-input:focus { border-bottom-color: var(--text-primary); }
+.ticker-input::placeholder { color: var(--text-muted); font-weight: 300; letter-spacing: 0; text-transform: none; font-size: 18px; }
+
+.research-btn {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--text-primary);
+  color: #fff;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.research-btn:hover { opacity: 0.85; }
+.research-btn:active { transform: scale(0.98); }
+.research-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.years-selector {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.years-label { font-size: 12px; color: var(--text-muted); margin-right: 4px; }
+.year-chip {
+  font-size: 12px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  cursor: pointer;
+  background: var(--bg);
+  color: var(--text-secondary);
+  transition: all 0.15s;
+  user-select: none;
+}
+.year-chip.selected { background: var(--text-primary); color: #fff; border-color: var(--text-primary); }
+
+/* ── CONTENT SECTIONS ── */
+.content-section { display: none; padding: 40px 48px; }
+.content-section.active { display: block; }
+
+.section-header { margin-bottom: 6px; }
+.section-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+.section-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  margin-bottom: 32px;
+  font-weight: 400;
+}
+
+/* ── EMPTY / LOADING STATE ── */
+#empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  text-align: center;
+  padding: 48px;
+}
+.empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+.empty-title { font-family: var(--font-display); font-size: 22px; color: var(--text-secondary); margin-bottom: 8px; }
+.empty-sub { font-size: 14px; color: var(--text-muted); }
+
+#loading-state {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 20px;
+  padding: 48px;
+}
+.loading-dots { display: flex; gap: 8px; }
+.loading-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--text-primary);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.loading-dot:nth-child(2) { animation-delay: 0.2s; }
+.loading-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse { 0%,80%,100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+.loading-status { font-size: 13px; color: var(--text-muted); font-style: italic; }
+
+/* ── TIMELINE ── */
+#timeline-rail {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  margin: 44px 0 0;
+  padding-bottom: 12px;
+}
+#timeline-rail::before {
+  content: '';
+  position: absolute;
+  top: 38px;
+  left: 36px;
+  right: 36px;
+  height: 2px;
+  background: var(--border);
+  z-index: 0;
+}
+
+.year-node {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  transition: transform 0.15s;
+}
+.year-node:hover { transform: translateY(-2px); }
+
+.year-circle {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff;
+  font-family: var(--font-body);
+  border: 3px solid transparent;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  position: relative;
+}
+.year-node.selected .year-circle {
+  border-color: rgba(0,0,0,0.2);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.2), 0 0 0 4px rgba(0,0,0,0.06);
+  transform: scale(1.08);
+}
+.year-tone-label {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0.2px;
+}
+
+/* ── DETAIL CARD ── */
+#detail-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 32px;
+  margin-top: 28px;
+  display: none;
+  animation: slideUp 0.2s ease;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+#detail-card.visible { display: block; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin-top: 4px;
+}
+.card-block-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  letter-spacing: 0.1px;
+}
+.card-block-body {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+.card-block-body ul { padding-left: 0; list-style: none; }
+.card-block-body ul li::before { content: "• "; color: var(--text-muted); }
+.card-block-body ul li { margin-bottom: 4px; }
+
+.tone-pill {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  background: #f0f0f0;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+blockquote {
+  border-left: 3px solid var(--border);
+  padding: 8px 14px;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  background: #f9fafb;
+  border-radius: 0 6px 6px 0;
+  margin-top: 4px;
+}
+
+/* ── FINDINGS ── */
+.findings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+.finding-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  border-left: 4px solid;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+}
+.finding-card.high { border-left-color: #e74c3c; }
+.finding-card.medium { border-left-color: #f39c12; }
+.finding-card.low { border-left-color: #3498db; }
+.signal-badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  display: inline-block;
+}
+.signal-badge.high { background: #fde8e8; color: #c0392b; }
+.signal-badge.medium { background: #fef3cd; color: #b7770d; }
+.signal-badge.low { background: #dbeafe; color: #1d4ed8; }
+.finding-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.finding-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+/* ── THEME TABLE ── */
+.theme-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+.theme-table th {
+  background: var(--text-primary); color: #fff;
+  padding: 10px 14px; text-align: left; font-size: 11px;
+  font-weight: 600; letter-spacing: 0.5px;
+}
+.theme-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
+.theme-table tr:last-child td { border-bottom: none; }
+.theme-table tr:hover td { background: var(--hover-bg); }
+.check { color: #27ae60; font-weight: 700; }
+.dash { color: #d1d5db; }
+.new-tag { background: #d1fae5; color: #065f46; font-size: 10px; padding: 1px 7px; border-radius: 10px; font-weight: 600; margin-left: 4px; }
+.removed-tag { background: #fee2e2; color: #991b1b; font-size: 10px; padding: 1px 7px; border-radius: 10px; font-weight: 600; margin-left: 4px; }
+
+/* ── TONE CHART ── */
+.tone-bars { margin-top: 24px; display: flex; flex-direction: column; gap: 14px; }
+.tone-bar-row { display: flex; align-items: center; gap: 16px; }
+.tone-bar-year { font-size: 13px; font-weight: 600; color: var(--text-primary); width: 44px; }
+.tone-bar-track { flex: 1; height: 30px; background: #f3f4f6; border-radius: 6px; overflow: hidden; }
+.tone-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  padding-left: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  min-width: 0;
+}
+.tone-bar-label { font-size: 12px; color: var(--text-muted); width: 160px; }
+
+/* ── REFRAMING ── */
+.reframe-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.reframe-title { font-size: 12px; font-weight: 600; color: var(--text-primary); margin-bottom: 10px; letter-spacing: 0.2px; }
+.reframe-old { background: #fef2f2; border-radius: 8px; padding: 14px 16px; }
+.reframe-new { background: #f0fdf4; border-radius: 8px; padding: 14px 16px; }
+.reframe-old .rf-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #dc2626; margin-bottom: 6px; }
+.reframe-new .rf-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #16a34a; margin-bottom: 6px; }
+.reframe-old p, .reframe-new p { font-size: 13px; color: var(--text-secondary); line-height: 1.55; margin: 0; }
+
+/* ── ASSESSMENT ── */
+.verdict-block {
+  background: var(--text-primary);
+  color: #fff;
+  border-radius: 10px;
+  padding: 24px 28px;
+  margin-bottom: 24px;
+}
+.verdict-block h3 { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 10px; }
+.verdict-block p { font-size: 14px; line-height: 1.7; color: rgba(255,255,255,0.9); margin: 0; }
+
+/* ── QUESTIONS ── */
+.question-item {
+  display: flex;
+  gap: 14px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+}
+.q-num {
+  width: 26px; height: 26px; min-width: 26px;
+  background: var(--text-primary); color: #fff;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600;
+}
+.q-text { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+/* ── REPORTING TABLE ── */
+.report-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+.report-table th { background: var(--text-primary); color: #fff; padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; }
+.report-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); color: var(--text-secondary); vertical-align: top; }
+.report-table tr:last-child td { border-bottom: none; }
+.report-table tr:hover td { background: var(--hover-bg); }
+.warn { color: #b45309; font-size: 13px; }
+
+/* ── DRIFT MATRIX ── */
+.matrix-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+.matrix-table th { background: var(--text-primary); color: #fff; padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; }
+.matrix-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary); vertical-align: top; }
+.matrix-table tr:last-child td { border-bottom: none; }
+.sig-high { color: #dc2626; font-weight: 600; }
+.sig-med { color: #b45309; font-weight: 600; }
+.sig-low { color: #1d4ed8; }
+.dir-up::before { content: "↑"; color: #16a34a; font-weight: 700; }
+.dir-down::before { content: "↓"; color: #dc2626; font-weight: 700; }
+.dir-flat::before { content: "→"; color: #6b7280; font-weight: 700; }
+
+/* ── RESPONSIVE TWEAKS ── */
+@media (max-width: 900px) {
+  .card-grid, .findings-grid, .reframe-pair { grid-template-columns: 1fr; }
+  #sidebar { width: 160px; min-width: 160px; }
+  .content-section { padding: 28px 24px; }
+  #ticker-hero { padding: 24px; }
+}
+
+/* ── ERROR ── */
+.error-box {
+  background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px;
+  padding: 16px 20px; margin: 20px 0; font-size: 13px; color: #dc2626;
+}
+
+/* ── MODE TOGGLE ── */
+.mode-toggle {
+  display: flex;
+  background: #f3f4f6;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+  margin-left: auto;
+}
+.mode-btn {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-muted);
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.mode-btn.active {
+  background: var(--bg);
+  color: var(--text-primary);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+/* ── INVESTMENT PANEL ── */
+#invest-wrapper { display: none; }
+#invest-wrapper.active { display: block; }
+
+.invest-loading {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 50vh; gap: 16px;
+}
+
+/* Decision banner */
+.decision-banner {
+  border-radius: 12px;
+  padding: 24px 32px;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.decision-banner.go { background: #f0fdf4; border: 1px solid #86efac; }
+.decision-banner.conditional { background: #fffbeb; border: 1px solid #fcd34d; }
+.decision-banner.watchlist { background: #fff7ed; border: 1px solid #fed7aa; }
+.decision-banner.nogo { background: #fef2f2; border: 1px solid #fca5a5; }
+
+.decision-verdict {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1;
+}
+.decision-banner.go .decision-verdict { color: #15803d; }
+.decision-banner.conditional .decision-verdict { color: #92400e; }
+.decision-banner.watchlist .decision-verdict { color: #c2410c; }
+.decision-banner.nogo .decision-verdict { color: #dc2626; }
+
+.decision-score-block { text-align: right; }
+.decision-score-num {
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1;
+}
+.decision-banner.go .decision-score-num { color: #15803d; }
+.decision-banner.conditional .decision-score-num { color: #92400e; }
+.decision-banner.watchlist .decision-score-num { color: #c2410c; }
+.decision-banner.nogo .decision-score-num { color: #dc2626; }
+.decision-score-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+.decision-body { flex: 1; padding: 0 24px; }
+.decision-body p { font-size: 13px; color: var(--text-secondary); line-height: 1.65; }
+.decision-body strong { color: var(--text-primary); }
+
+/* Scoring table */
+.score-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 16px; }
+.score-table th {
+  background: var(--text-primary); color: #fff;
+  padding: 10px 14px; text-align: left;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+}
+.score-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.score-table tr:last-child td { border-bottom: none; font-weight: 700; background: #f9fafb; }
+.score-table tr:hover td { background: var(--hover-bg); }
+
+.score-dots { display: flex; gap: 4px; }
+.score-dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #e5e7eb;
+  transition: background 0.2s;
+}
+.score-dot.filled { background: var(--text-primary); }
+.score-dot.filled.high { background: #16a34a; }
+.score-dot.filled.mid { background: #ca8a04; }
+.score-dot.filled.low { background: #dc2626; }
+
+.weight-bar-wrap { width: 80px; background: #f3f4f6; border-radius: 4px; height: 6px; display: inline-block; vertical-align: middle; margin-right: 6px; }
+.weight-bar-fill { height: 100%; border-radius: 4px; background: var(--text-primary); }
+
+/* Data grid */
+.data-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+.data-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+.data-card-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 12px; }
+.data-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; font-size: 13px; }
+.data-row .dname { color: var(--text-secondary); }
+.data-row .dval { font-weight: 500; color: var(--text-primary); }
+.dval.pos { color: #16a34a; }
+.dval.neg { color: #dc2626; }
+.dval.warn { color: #ca8a04; }
+
+/* IC output */
+.ic-section { margin-bottom: 20px; }
+.ic-section-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text-muted); margin-bottom: 10px;
+  padding-bottom: 6px; border-bottom: 1px solid var(--border);
+}
+.ic-bullets { list-style: none; padding: 0; }
+.ic-bullets li {
+  font-size: 13px; color: var(--text-secondary); line-height: 1.6;
+  padding: 6px 0 6px 16px; position: relative;
+  border-bottom: 1px solid #f3f4f6;
+}
+.ic-bullets li:last-child { border-bottom: none; }
+.ic-bullets li::before { content: "→"; position: absolute; left: 0; color: var(--text-muted); }
+
+.return-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+.return-card { border-radius: 8px; padding: 14px 16px; text-align: center; }
+.return-card.base { background: #f0f9ff; border: 1px solid #bae6fd; }
+.return-card.up { background: #f0fdf4; border: 1px solid #bbf7d0; }
+.return-card.down { background: #fef2f2; border: 1px solid #fecaca; }
+.return-card .ret-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; color: var(--text-muted); }
+.return-card .ret-val { font-size: 22px; font-weight: 700; }
+.return-card.base .ret-val { color: #0369a1; }
+.return-card.up .ret-val { color: #15803d; }
+.return-card.down .ret-val { color: #dc2626; }
+.return-card .ret-desc { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+/* Sidebar divider */
+.nav-divider {
+  height: 1px; background: var(--border);
+  margin: 8px 16px;
+}
+.nav-section-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text-muted);
+  padding: 8px 20px 4px;
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sidebar-brand">
+      <div class="company-name" id="sb-company">—</div>
+      <div class="company-meta" id="sb-years">Enter a ticker to begin</div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="showSection('overview')">Overview</button>
+      <button class="nav-item" onclick="showSection('timeline')">Timeline</button>
+      <button class="nav-item" onclick="showSection('themes')">Theme Tracker</button>
+      <button class="nav-item" onclick="showSection('findings')">Key Findings</button>
+      <button class="nav-item" onclick="showSection('tone')">Tone Evolution</button>
+      <button class="nav-item" onclick="showSection('reframing')">Reframing Spotlight</button>
+      <button class="nav-item" onclick="showSection('reporting')">Reporting Changes</button>
+      <button class="nav-item" onclick="showSection('assessment')">Assessment</button>
+      <button class="nav-item" onclick="showSection('questions')">Follow-Up Questions</button>
+      <!-- INVEST MODE NAV -->
+      <div class="nav-divider" id="invest-nav-divider" style="display:none;"></div>
+      <div class="nav-section-label" id="invest-nav-label" style="display:none;">Investment</div>
+      <button class="nav-item" id="nav-invest-decision" style="display:none;" onclick="showSection('invest-decision')">🚦 Go / No-Go</button>
+      <button class="nav-item" id="nav-invest-data" style="display:none;" onclick="showSection('invest-data')">📊 Data Sheet</button>
+      <button class="nav-item" id="nav-invest-scoring" style="display:none;" onclick="showSection('invest-scoring')">🧮 Scoring Model</button>
+      <button class="nav-item" id="nav-invest-ic" style="display:none;" onclick="showSection('invest-ic')">🧾 IC Output</button>
+    </nav>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+
+    <!-- TICKER INPUT -->
+    <div id="ticker-hero">
+      <div class="ticker-hero-label">Narrative Drift Research</div>
+      <div class="ticker-input-row">
+        <input
+          id="ticker-input"
+          class="ticker-input"
+          type="text"
+          placeholder="e.g. LMT, CPRT, PLTR"
+          maxlength="12"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button class="research-btn" id="research-btn" onclick="runResearch()">
+          <span id="btn-icon">▶</span>
+          <span id="btn-text">Research</span>
+        </button>
+        <div class="mode-toggle" style="margin-left:12px;">
+          <button class="mode-btn active" id="mode-narrative" onclick="setMode('narrative')">📈 Narrative</button>
+          <button class="mode-btn" id="mode-invest" onclick="setMode('invest')">💰 Invest</button>
+        </div>
+      </div>
+      <div class="years-selector">
+        <span class="years-label">Years:</span>
+        <div id="year-chips"></div>
+      </div>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div id="empty-state">
+      <div class="empty-icon">📊</div>
+      <div class="empty-title">Enter a ticker to begin</div>
+      <div class="empty-sub">Type any stock ticker or company name above and click Research.<br>The AI will read across multiple years of filings and build the story map.</div>
+    </div>
+
+    <!-- LOADING -->
+    <div id="loading-state">
+      <div class="loading-dots">
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+      </div>
+      <div class="loading-status" id="loading-status">Researching filings...</div>
+    </div>
+
+    <!-- CONTENT SECTIONS (hidden until data loads) -->
+    <div id="content-wrapper" style="display:none;">
+
+      <!-- OVERVIEW -->
+      <div id="section-overview" class="content-section active">
+        <div class="section-header">
+          <h1 class="section-title" id="ov-title">—</h1>
+          <p class="section-subtitle" id="ov-subtitle">—</p>
+        </div>
+        <p id="ov-intro" style="font-size:14px;color:var(--text-secondary);line-height:1.7;margin-bottom:24px;"></p>
+        <div id="ov-cards" class="findings-grid"></div>
+      </div>
+
+      <!-- TIMELINE -->
+      <div id="section-timeline" class="content-section">
+        <div class="section-header">
+          <h1 class="section-title">Narrative Timeline — The Story Map</h1>
+          <p class="section-subtitle">Three visual layers: Year Rail (tone), Narrative Events (what changed), and Tone Trend (confidence trajectory).</p>
+        </div>
+        <div id="timeline-rail"></div>
+        <div id="detail-card"></div>
+      </div>
+
+      <!-- THEME TRACKER -->
+      <div id="section-themes" class="content-section">
+        <div class="section-header">
+          <h1 class="section-title">Theme Tracker</h1>
+          <p class="section-subtitle">Presence and absence of key themes across years. Green = present, dash = absent.</p>
+        </div>
+        <table class="theme-table" id="theme-table">
+          <thead><tr id="theme-thead"></tr></thead>
+          <tbody id="theme-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- KEY FINDINGS -->
+      <div id="section-findings" class="content-section">
+        <div class="section-header">
+          <h1 class="section-title">Key Findings</h1>
+          <p class="section-subtitle">The most important narrative drift signals detected across the filing set.</p>
+        </div>
+        <div id="findings-container"></div>
+      </div>
+
+      <!-- TONE EVOLUTION -->
+      <div id="section-tone" class="content-section">
+        <div class="section-header">
+          <h1 class="section-title">Tone Evolution</h1>
+          <p class="section-subtitle">Confidence trajectory across the annual reports. Composite of specificity, hedging, and narrative posture.</p>
+        </div>
+        <div class="tone-bars" id="tone-bars"></div>
+        <div id="tone-analysis" style="margin-top:28px;font-size:14px;color:var(--text-secondary);line-height:1.7;"></div>
+      </div>
+
+      <!-- REFRAMING SPOTLIGHT -->
+      <div id="section-reframing" class="content-section">
+        <div class="section-header">
+          <h1 class="section-title">Reframing Spotlight</h1>
+          <p class="section-subtitle">Same underlying reality, new language. Side-by-side comparisons of the most significant narrative reframes.</p>
+        </div>
+        <div id="reframe-container"></div>
+      </div>
+
+      <!-- REPORTING CHANGES -->
+      <div id="section-reporting" class="content-section">
+        <div class="section-header">
+          <h1 class="section-title">Reporting Changes ⚠️</h1>
+          <p class="section-subtitle">Accounting, disclosure, and segment changes that affect comparability or signal strategic intent.</p>
+        </div>
+        <h2 style="font-size:16px;font-weight:600;margin-bottom:12px;color:var(--text-primary);">Business & Segment Evolution</h2>
+        <table class="report-table" id="biz-table">
+          <thead><tr><th>Dimension</th><th>Early Period</th><th>Recent Period</th><th>Significance</th></tr></thead>
+          <tbody id="biz-tbody"></tbody>
+        </table>
+        <h2 style="font-size:16px;font-weight:600;margin:28px 0 12px;color:var(--text-primary);">Accounting & Disclosure Evolution</h2>
+        <table class="report-table" id="acc-table">
+          <thead><tr><th>Item</th><th>Change Observed</th><th>Year</th><th>⚠️ Implication</th></tr></thead>
+          <tbody id="acc-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- ASSESSMENT -->
+      <div id="section-assessment" class="content-section">
+        <div class="section-header">
+          <h1 class="section-title">Assessment</h1>
+          <p class="section-subtitle">Analyst verdict synthesizing the full cross-year analysis.</p>
+        </div>
+        <div id="assessment-container"></div>
+      </div>
+
+      <!-- FOLLOW-UP QUESTIONS -->
+      <div id="section-questions" class="content-section">
+        <div class="section-header">
+          <h1 class="section-title">Follow-Up Questions</h1>
+          <p class="section-subtitle">Diligence questions this analysis raises — for a management meeting, earnings call, or investment committee.</p>
+        </div>
+        <div id="questions-container"></div>
+      </div>
+
+      <!-- GO / NO-GO DECISION -->
+      <div id="section-invest-decision" class="content-section">
+        <div class="section-header">
+          <h1 class="section-title">Go / No-Go Decision</h1>
+          <p class="section-subtitle">Weighted scorecard across 8 categories. Threshold: ≥4.0 GO · 3.3–3.9 Conditional · 2.8–3.2 Watchlist · &lt;2.8 No-Go</p>
+        </div>
+        <div id="decision-banner-container"></div>
+        <h2 style="font-size:16px;font-weight:600;color:var(--text-primary);margin:28px 0 4px;">Scorecard</h2>
+        <table class="score-table">
+          <thead><tr><th>Category</th><th>Weight</th><th>Score (1–5)</th><th>Weighted</th><th>Rationale</th></tr></thead>
+          <tbody id="score-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- DATA SHEET -->
+      <div id="section-invest-data" class="content-section">
+        <div class="section-header">
+          <h1 class="section-title">Data Collection Sheet</h1>
+          <p class="section-subtitle">Financial metrics across all 11 categories. Source: public filings, analyst estimates, management guidance.</p>
+        </div>
+        <div id="data-grid-container" class="data-grid"></div>
+      </div>
+
+      <!-- SCORING MODEL -->
+      <div id="section-invest-scoring" class="content-section">
+        <div class="section-header">
+          <h1 class="section-title">Scoring Model</h1>
+          <p class="section-subtitle">Category-level scoring with rationale. Score 1–5 honest assessment per category × weight = total.</p>
+        </div>
+        <div id="scoring-detail-container"></div>
+      </div>
+
+      <!-- IC OUTPUT -->
+      <div id="section-invest-ic" class="content-section">
+        <div class="section-header">
+          <h1 class="section-title">Investment Committee Output</h1>
+          <p class="section-subtitle">Personal IC memo — decision, snapshot, thesis, risks, catalysts, expected outcome.</p>
+        </div>
+        <div id="ic-container"></div>
+      </div>
+
+    </div><!-- /content-wrapper -->
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ── YEAR CHIP SETUP ──
+const DEFAULT_YEARS = [2020, 2021, 2022, 2023, 2024];
+let selectedYears = [2022, 2023, 2024];
+let currentData = null;
+let selectedYear = null;
+
+function renderYearChips() {
+  const container = document.getElementById('year-chips');
+  container.innerHTML = '';
+  DEFAULT_YEARS.forEach(y => {
+    const chip = document.createElement('div');
+    chip.className = 'year-chip' + (selectedYears.includes(y) ? ' selected' : '');
+    chip.textContent = y;
+    chip.onclick = () => {
+      if (selectedYears.includes(y)) {
+        if (selectedYears.length > 2) selectedYears = selectedYears.filter(x => x !== y);
+      } else {
+        selectedYears.push(y);
+        selectedYears.sort();
+      }
+      renderYearChips();
+    };
+    container.appendChild(chip);
+  });
+}
+renderYearChips();
+
+// ── SECTION NAV (base — overridden below) ──
+function showSection(id, noEvent) {
+  document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const sec = document.getElementById('section-' + id);
+  if (sec) sec.classList.add('active');
+  if (!noEvent && typeof event !== 'undefined' && event?.target) {
+    event.target.classList.add('active');
+  }
+}
+
+// ── TONE COLOR MAP ──
+const TONE_COLORS = {
+  confident: '#27ae60', assertive: '#27ae60', optimistic: '#2ecc71',
+  cautious: '#e74c3c', defensive: '#c0392b', bearish: '#e74c3c',
+  recovering: '#e67e22', transitional: '#e67e22',
+  analytical: '#3498db', measured: '#3498db', neutral: '#7f8c8d',
+  pivoting: '#f39c12', transformative: '#f39c12',
+  visionary: '#27ae60', educational: '#5b6ef5',
+  uncertain: '#95a5a6', mixed: '#8e44ad'
+};
+
+function toneColor(tone) {
+  const key = (tone || '').toLowerCase().split(/[/\s]/)[0];
+  return TONE_COLORS[key] || '#7f8c8d';
+}
+
+function toneScore(tone) {
+  const scores = {
+    visionary: 92, confident: 85, assertive: 88, optimistic: 80,
+    analytical: 70, measured: 65, educational: 72,
+    pivoting: 68, transitional: 60, recovering: 55, mixed: 58,
+    cautious: 45, uncertain: 40, defensive: 35, bearish: 30, neutral: 50
+  };
+  const key = (tone || '').toLowerCase().split(/[/\s]/)[0];
+  return scores[key] || 55;
+}
+
+// ── MAIN RESEARCH FUNCTION ──
+async function runResearch() {
+  const ticker = document.getElementById('ticker-input').value.trim().toUpperCase();
+  if (!ticker) return;
+
+  const btn = document.getElementById('research-btn');
+  btn.disabled = true;
+  document.getElementById('btn-text').textContent = 'Researching...';
+  document.getElementById('btn-icon').textContent = '⏳';
+
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('content-wrapper').style.display = 'none';
+  document.getElementById('loading-state').style.display = 'flex';
+
+  const statusEl = document.getElementById('loading-status');
+  const statusMessages = [
+    `Searching ${ticker} annual filings...`,
+    `Reading management narratives across ${selectedYears.join(', ')}...`,
+    `Detecting narrative drift signals...`,
+    `Building story map...`,
+  ];
+  let si = 0;
+  const statusInterval = setInterval(() => {
+    si = (si + 1) % statusMessages.length;
+    statusEl.textContent = statusMessages[si];
+  }, 2800);
+
+  try {
+    const prompt = buildPrompt(ticker, selectedYears);
+
+    // ── Agentic loop ──
+    const messages = [{ role: 'user', content: prompt }];
+    let finalText = '';
+    let loopCount = 0;
+
+    while (loopCount < 8) {
+      loopCount++;
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 8000,
+          tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+          system: `You are a narrative drift analyst who reads company annual reports and filings across multiple years to detect how management's story evolves. You produce detailed, structured JSON analysis. Always respond with ONLY a valid JSON object — no preamble, no markdown code fences, no explanation text outside the JSON.`,
+          messages
+        })
+      });
+
+      const turn = await res.json();
+      if (turn.error) throw new Error(turn.error.message || JSON.stringify(turn.error));
+
+      const content = turn.content || [];
+      for (const block of content) {
+        if (block.type === 'text') finalText += block.text;
+      }
+
+      const toolUseBlocks = content.filter(b => b.type === 'tool_use');
+      if (toolUseBlocks.length === 0) break;
+      if (turn.stop_reason === 'end_turn' || turn.stop_reason === 'stop_sequence') break;
+
+      messages.push({ role: 'assistant', content });
+      messages.push({
+        role: 'user',
+        content: toolUseBlocks.map(b => ({
+          type: 'tool_result',
+          tool_use_id: b.id,
+          content: b.output ? JSON.stringify(b.output) : 'Search complete.'
+        }))
+      });
+    }
+
+    clearInterval(statusInterval);
+
+    const jsonMatch = finalText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('No JSON found in response. Got: ' + finalText.slice(0, 300));
+    currentData = JSON.parse(jsonMatch[0]);
+
+    renderAll(ticker, currentData);
+    currentInvestData = null; // reset invest on new company
+
+    document.getElementById('loading-state').style.display = 'none';
+    document.getElementById('content-wrapper').style.display = 'block';
+
+    // Reset nav to overview
+    document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('section-overview').classList.add('active');
+    document.querySelector('.nav-item').classList.add('active');
+
+  } catch (err) {
+    clearInterval(statusInterval);
+    document.getElementById('loading-state').style.display = 'none';
+    document.getElementById('empty-state').style.display = 'flex';
+    document.getElementById('empty-state').innerHTML = `
+      <div class="error-box">
+        <strong>Research failed:</strong> ${err.message}<br>
+        <small>Check the ticker and try again.</small>
+      </div>`;
+    console.error(err);
+  }
+
+  btn.disabled = false;
+  document.getElementById('btn-text').textContent = 'Research';
+  document.getElementById('btn-icon').textContent = '▶';
+}
+
+// ── PROMPT BUILDER ──
+function buildPrompt(ticker, years) {
+  return `Research ${ticker} and produce a narrative drift analysis across its annual reports/10-Ks for years: ${years.join(', ')}.
+
+Use web search to find real information about this company's annual reports, management narratives, and strategic evolution during these years.
+
+Return ONLY a valid JSON object (no markdown, no preamble) with this exact structure:
+
+{
+  "company": "Full Company Name",
+  "ticker": "${ticker}",
+  "years": [${years.join(',')}],
+  "overview": {
+    "intro": "2-3 sentence summary of what the narrative drift analysis reveals about this company across these years.",
+    "top_signals": [
+      {"level": "high|medium|low", "title": "Signal title", "body": "2-3 sentence description of this signal."},
+      {"level": "high|medium|low", "title": "Signal title", "body": "2-3 sentence description."},
+      {"level": "high|medium|low", "title": "Signal title", "body": "2-3 sentence description."},
+      {"level": "high|medium|low", "title": "Signal title", "body": "2-3 sentence description."}
+    ]
+  },
+  "timeline": [
+    {
+      "year": ${years[0]},
+      "tone": "one word: Confident|Cautious|Recovering|Analytical|Pivoting|Visionary|Educational|Defensive|Optimistic",
+      "core_story": "2 sentence narrative summary for this year.",
+      "key_themes": ["theme 1", "theme 2", "theme 3", "theme 4", "theme 5"],
+      "notable_quote": "A real or representative quote from management that year.",
+      "reporting_flags": ["⚠️ flag 1 if any", "⚠️ flag 2 if any"]
+    }
+    // repeat for each year
+  ],
+  "themes": [
+    {
+      "theme": "Theme name",
+      "years": {${years.map(y => `"${y}": true|false`).join(', ')}},
+      "note": "brief note",
+      "tag": "new|removed|consistent|watch"
+    }
+    // 10-14 themes total
+  ],
+  "findings": [
+    {"level": "high|medium|low", "title": "Finding title", "body": "2-3 sentence analytical finding."},
+    {"level": "high|medium|low", "title": "Finding title", "body": "2-3 sentence analytical finding."},
+    {"level": "high|medium|low", "title": "Finding title", "body": "2-3 sentence analytical finding."},
+    {"level": "high|medium|low", "title": "Finding title", "body": "2-3 sentence analytical finding."},
+    {"level": "medium|low", "title": "Finding title", "body": "2-3 sentence analytical finding."}
+  ],
+  "tone_analysis": "A paragraph analyzing the overall tone trajectory across the years.",
+  "reframes": [
+    {
+      "label": "Reframe category label",
+      "old_label": "Year or period",
+      "old_text": "Old language or framing.",
+      "new_label": "Year or period",
+      "new_text": "New language or framing.",
+      "note": "1 sentence interpretation."
+    }
+    // 3-5 reframes
+  ],
+  "reporting_changes": {
+    "business_evolution": [
+      {"dimension": "dim", "early": "early state", "recent": "recent state", "significance": "why it matters"},
+      // 5-7 rows
+    ],
+    "accounting_changes": [
+      {"item": "item name", "change": "what changed", "year": "year introduced", "implication": "⚠️ implication"},
+      // 4-6 rows
+    ]
+  },
+  "assessment": {
+    "verdict": "2-3 paragraph analyst verdict synthesizing the full analysis.",
+    "what_they_want_you_to_see": "1-2 sentences on what management emphasizes in most recent year.",
+    "what_they_dont_want_you_to_see": "1-2 sentences on what management downplays.",
+    "forward_signal": "1-2 sentences on the most important forward-looking narrative signal."
+  },
+  "questions": [
+    "Specific diligence question 1?",
+    "Specific diligence question 2?",
+    "Specific diligence question 3?",
+    "Specific diligence question 4?",
+    "Specific diligence question 5?",
+    "Specific diligence question 6?",
+    "Specific diligence question 7?"
+  ]
+}`;
+}
+
+// ── RENDER ALL ──
+function renderAll(ticker, d) {
+  // Sidebar
+  document.getElementById('sb-company').textContent = d.company || ticker;
+  document.getElementById('sb-years').textContent = `FY${d.years[0]}–${d.years[d.years.length-1]}`;
+
+  renderOverview(d);
+  renderTimeline(d);
+  renderThemes(d);
+  renderFindings(d);
+  renderTone(d);
+  renderReframing(d);
+  renderReporting(d);
+  renderAssessment(d);
+  renderQuestions(d);
+}
+
+// OVERVIEW
+function renderOverview(d) {
+  document.getElementById('ov-title').textContent = (d.company || d.ticker) + ' Story';
+  document.getElementById('ov-subtitle').textContent = `FY${d.years[0]}–${d.years[d.years.length-1]}`;
+  document.getElementById('ov-intro').textContent = d.overview?.intro || '';
+
+  const cards = document.getElementById('ov-cards');
+  cards.innerHTML = '';
+  (d.overview?.top_signals || []).forEach(s => {
+    const card = document.createElement('div');
+    card.className = `finding-card ${s.level}`;
+    card.innerHTML = `
+      <span class="signal-badge ${s.level}">${s.level.toUpperCase()} SIGNAL</span>
+      <h3>${s.title}</h3>
+      <p>${s.body}</p>`;
+    cards.appendChild(card);
+  });
+}
+
+// TIMELINE
+function renderTimeline(d) {
+  const rail = document.getElementById('timeline-rail');
+  rail.innerHTML = '';
+  selectedYear = null;
+  document.getElementById('detail-card').classList.remove('visible');
+  document.getElementById('detail-card').innerHTML = '';
+
+  (d.timeline || []).forEach(yr => {
+    const node = document.createElement('div');
+    node.className = 'year-node';
+    node.id = `yn-${yr.year}`;
+    const color = toneColor(yr.tone);
+    node.innerHTML = `
+      <div class="year-circle" style="background:${color};">${yr.year}</div>
+      <div class="year-tone-label">${yr.tone}</div>`;
+    node.onclick = () => selectYear(yr, color);
+    rail.appendChild(node);
+  });
+}
+
+function selectYear(yr, color) {
+  document.querySelectorAll('.year-node').forEach(n => n.classList.remove('selected'));
+  document.getElementById(`yn-${yr.year}`).classList.add('selected');
+
+  const card = document.getElementById('detail-card');
+  card.classList.remove('visible');
+
+  const themes = (yr.key_themes || []).map(t => `<li>${t}</li>`).join('');
+  const flags = (yr.reporting_flags || []).length
+    ? `<div style="margin-top:12px;font-size:12px;color:#b45309;">${yr.reporting_flags.join('<br>')}</div>` : '';
+
+  card.innerHTML = `
+    <h2 style="font-family:var(--font-display);font-size:22px;font-weight:400;color:${color};margin-bottom:16px;">
+      FY${yr.year} — ${yr.tone}
+    </h2>
+    <div class="card-grid">
+      <div>
+        <div class="card-block-title">Core Story</div>
+        <div class="card-block-body">${yr.core_story}</div>
+        <div class="card-block-title" style="margin-top:18px;">Key Themes</div>
+        <div class="card-block-body"><ul>${themes}</ul></div>
+      </div>
+      <div>
+        <div class="card-block-title">Tone</div>
+        <span class="tone-pill" style="background:${color}20;color:${color};">${yr.tone}</span>
+        <div class="card-block-title" style="margin-top:12px;">Notable Quote</div>
+        <blockquote>${yr.notable_quote}</blockquote>
+        ${flags}
+      </div>
+    </div>`;
+
+  card.classList.add('visible');
+  setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+}
+
+// THEMES
+function renderThemes(d) {
+  const thead = document.getElementById('theme-thead');
+  const tbody = document.getElementById('theme-tbody');
+  thead.innerHTML = `<th style="width:38%">Theme / Topic</th>` +
+    d.years.map(y => `<th style="text-align:center">${y}</th>`).join('') +
+    `<th>Note</th>`;
+
+  tbody.innerHTML = '';
+  (d.themes || []).forEach(t => {
+    const tr = document.createElement('tr');
+    let tagHtml = '';
+    if (t.tag === 'new') tagHtml = `<span class="new-tag">NEW</span>`;
+    if (t.tag === 'removed') tagHtml = `<span class="removed-tag">REMOVED</span>`;
+
+    tr.innerHTML = `<td><strong>${t.theme}</strong>${tagHtml}</td>` +
+      d.years.map(y => {
+        const present = t.years?.[y] === true || t.years?.[String(y)] === true;
+        return `<td style="text-align:center">${present ? '<span class="check">✓</span>' : '<span class="dash">—</span>'}</td>`;
+      }).join('') +
+      `<td>${t.note || ''}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// FINDINGS
+function renderFindings(d) {
+  const container = document.getElementById('findings-container');
+  container.innerHTML = '';
+  (d.findings || []).forEach(f => {
+    const div = document.createElement('div');
+    div.className = `finding-card ${f.level}`;
+    div.style.marginBottom = '14px';
+    div.innerHTML = `
+      <span class="signal-badge ${f.level}">${f.level.toUpperCase()} SIGNAL</span>
+      <h3>${f.title}</h3>
+      <p>${f.body}</p>`;
+    container.appendChild(div);
+  });
+}
+
+// TONE
+function renderTone(d) {
+  const bars = document.getElementById('tone-bars');
+  bars.innerHTML = '';
+  (d.timeline || []).forEach(yr => {
+    const color = toneColor(yr.tone);
+    const score = toneScore(yr.tone);
+    const row = document.createElement('div');
+    row.className = 'tone-bar-row';
+    row.innerHTML = `
+      <div class="tone-bar-year">${yr.year}</div>
+      <div class="tone-bar-track">
+        <div class="tone-bar-fill" style="width:0%;background:${color};" data-width="${score}%">
+          ${yr.tone}
+        </div>
+      </div>
+      <div class="tone-bar-label">${yr.core_story?.split('.')[0] || ''}</div>`;
+    bars.appendChild(row);
+  });
+
+  // Animate bars
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.tone-bar-fill').forEach(bar => {
+      setTimeout(() => { bar.style.width = bar.dataset.width; }, 100);
+    });
+  });
+
+  document.getElementById('tone-analysis').textContent = d.tone_analysis || '';
+}
+
+// REFRAMING
+function renderReframing(d) {
+  const container = document.getElementById('reframe-container');
+  container.innerHTML = '';
+  (d.reframes || []).forEach(r => {
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <div class="reframe-title">${r.label}</div>
+      <div class="reframe-pair">
+        <div class="reframe-old">
+          <div class="rf-label">${r.old_label} — Before</div>
+          <p>${r.old_text}</p>
+        </div>
+        <div class="reframe-new">
+          <div class="rf-label">${r.new_label} — After</div>
+          <p>${r.new_text}</p>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:24px;margin-top:6px;font-style:italic;">${r.note || ''}</p>`;
+    container.appendChild(div);
+  });
+}
+
+// REPORTING
+function renderReporting(d) {
+  const bizTbody = document.getElementById('biz-tbody');
+  bizTbody.innerHTML = '';
+  (d.reporting_changes?.business_evolution || []).forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><strong>${r.dimension}</strong></td><td>${r.early}</td><td>${r.recent}</td><td class="warn">${r.significance}</td>`;
+    bizTbody.appendChild(tr);
+  });
+
+  const accTbody = document.getElementById('acc-tbody');
+  accTbody.innerHTML = '';
+  (d.reporting_changes?.accounting_changes || []).forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><strong>${r.item}</strong></td><td>${r.change}</td><td>${r.year}</td><td class="warn">${r.implication}</td>`;
+    accTbody.appendChild(tr);
+  });
+}
+
+// ASSESSMENT
+function renderAssessment(d) {
+  const a = d.assessment || {};
+  const container = document.getElementById('assessment-container');
+  container.innerHTML = `
+    <div class="verdict-block">
+      <h3>Bottom-Line Verdict</h3>
+      <p>${a.verdict || ''}</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
+      <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:18px 20px;">
+        <h3 style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">What they want you to focus on</h3>
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.65;">${a.what_they_want_you_to_see || ''}</p>
+      </div>
+      <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:18px 20px;">
+        <h3 style="font-size:12px;font-weight:600;color:#b45309;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">What they don't want you to focus on</h3>
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.65;">${a.what_they_dont_want_you_to_see || ''}</p>
+      </div>
+    </div>
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:18px 20px;margin-top:16px;">
+      <h3 style="font-size:12px;font-weight:600;color:#16a34a;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Forward signal — before the numbers reflect it</h3>
+      <p style="font-size:13px;color:var(--text-secondary);line-height:1.65;">${a.forward_signal || ''}</p>
+    </div>`;
+}
+
+// QUESTIONS
+function renderQuestions(d) {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  (d.questions || []).forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'question-item';
+    div.innerHTML = `<div class="q-num">${i+1}</div><div class="q-text">${q}</div>`;
+    container.appendChild(div);
+  });
+}
+
+// ── MODE TOGGLE ──
+let currentMode = 'narrative';
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('mode-narrative').classList.toggle('active', mode === 'narrative');
+  document.getElementById('mode-invest').classList.toggle('active', mode === 'invest');
+
+  const investNavItems = ['invest-nav-divider','invest-nav-label','nav-invest-decision','nav-invest-data','nav-invest-scoring','nav-invest-ic'];
+  investNavItems.forEach(id => {
+    document.getElementById(id).style.display = mode === 'invest' ? '' : 'none';
+  });
+
+  if (mode === 'invest') {
+    if (currentInvestData) {
+      // Already have invest data — just show it
+      document.getElementById('content-wrapper').style.display = 'block';
+      document.getElementById('empty-state').style.display = 'none';
+      showSection('invest-decision', true);
+      document.getElementById('nav-invest-decision').classList.add('active');
+    } else if (currentData) {
+      // Have narrative data but no invest data yet
+      document.getElementById('content-wrapper').style.display = 'block';
+      document.getElementById('empty-state').style.display = 'none';
+      runInvestResearch();
+    } else {
+      // No data at all
+      document.getElementById('empty-state').style.display = 'flex';
+      document.getElementById('content-wrapper').style.display = 'none';
+    }
+  } else {
+    if (currentData) {
+      document.getElementById('content-wrapper').style.display = 'block';
+      document.getElementById('empty-state').style.display = 'none';
+      showSection('overview', true);
+      document.querySelector('.nav-item').classList.add('active');
+    } else {
+      document.getElementById('empty-state').style.display = 'flex';
+      document.getElementById('content-wrapper').style.display = 'none';
+    }
+  }
+}
+
+let currentInvestData = null;
+
+async function runInvestResearch() {
+  const ticker = document.getElementById('ticker-input').value.trim().toUpperCase() || (currentData?.ticker);
+  if (!ticker) return;
+
+  // Show invest sections but with loading
+  document.getElementById('content-wrapper').style.display = 'block';
+  document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('section-invest-decision').classList.add('active');
+  document.getElementById('section-invest-decision').innerHTML = `
+    <div class="invest-loading">
+      <div class="loading-dots"><div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div></div>
+      <div class="loading-status" id="invest-loading-status">Pulling financial data for ${ticker}...</div>
+    </div>`;
+
+  const statusEl2 = document.getElementById('invest-loading-status');
+  const msgs = ['Pulling LTM financials...','Calculating ROIC, FCF, margins...','Scoring 8 investment categories...','Building IC memo...'];
+  let si2 = 0;
+  const inv = setInterval(() => { si2=(si2+1)%msgs.length; if(statusEl2) statusEl2.textContent = msgs[si2]; }, 2200);
+
+  try {
+    const company = currentData?.company || ticker;
+    const years = selectedYears;
+    const prompt = buildInvestPrompt(ticker, company, years);
+
+    // ── Agentic loop: handle web_search tool_use turns ──
+    const messages = [{ role: 'user', content: prompt }];
+    let finalText = '';
+    let loopCount = 0;
+
+    while (loopCount < 8) {
+      loopCount++;
+      const statusEl2b = document.getElementById('invest-loading-status');
+      if (statusEl2b) statusEl2b.textContent = msgs[loopCount % msgs.length];
+
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 8000,
+          tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+          system: `You are a buy-side financial analyst. You produce rigorous investment analysis in structured JSON. Use web search to find real, current financial data. When you have enough data, respond with ONLY a valid JSON object — no markdown fences, no preamble, no explanation outside the JSON.`,
+          messages
+        })
+      });
+
+      const turn = await res.json();
+      if (turn.error) throw new Error(turn.error.message || JSON.stringify(turn.error));
+
+      const content = turn.content || [];
+
+      // Collect text from this turn
+      for (const block of content) {
+        if (block.type === 'text') finalText += block.text;
+      }
+
+      // If no tool_use blocks, or stop_reason says we're done → exit loop
+      const toolUseBlocks = content.filter(b => b.type === 'tool_use');
+      if (toolUseBlocks.length === 0) break;
+      if (turn.stop_reason === 'end_turn' || turn.stop_reason === 'stop_sequence') break;
+
+      // Add assistant turn to history, then add tool_result responses
+      messages.push({ role: 'assistant', content });
+      messages.push({
+        role: 'user',
+        content: toolUseBlocks.map(b => ({
+          type: 'tool_result',
+          tool_use_id: b.id,
+          content: b.output ? JSON.stringify(b.output) : 'Search complete. Use your knowledge of this company to produce the analysis.'
+        }))
+      });
+    }
+
+    clearInterval(inv);
+
+    // Extract JSON from accumulated text
+    const jsonMatch = finalText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      // Fallback: ask again without tools
+      const fallback = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 8000,
+          system: `You are a buy-side financial analyst. Use your knowledge to produce investment analysis as a JSON object. No markdown, no fences, respond ONLY with the JSON.`,
+          messages: [{ role: 'user', content: buildInvestPrompt(ticker, company, years) }]
+        })
+      });
+      const fallbackData = await fallback.json();
+      const fallbackText = (fallbackData.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+      const fallbackMatch = fallbackText.match(/\{[\s\S]*\}/);
+      if (!fallbackMatch) throw new Error('Could not extract JSON from investment analysis response.');
+      currentInvestData = JSON.parse(fallbackMatch[0]);
+    } else {
+      currentInvestData = JSON.parse(jsonMatch[0]);
+    }
+
+    // Restore section header
+    document.getElementById('section-invest-decision').innerHTML = `
+      <div class="section-header">
+        <h1 class="section-title">Go / No-Go Decision</h1>
+        <p class="section-subtitle">Weighted scorecard across 8 categories. Threshold: ≥4.0 GO · 3.3–3.9 Conditional · 2.8–3.2 Watchlist · &lt;2.8 No-Go</p>
+      </div>
+      <div id="decision-banner-container"></div>
+      <h2 style="font-size:16px;font-weight:600;color:var(--text-primary);margin:28px 0 4px;">Scorecard</h2>
+      <table class="score-table">
+        <thead><tr><th>Category</th><th>Weight</th><th>Score (1–5)</th><th>Weighted</th><th>Rationale</th></tr></thead>
+        <tbody id="score-tbody"></tbody>
+      </table>`;
+
+    renderInvestAll(currentInvestData);
+    showSection('invest-decision', true);
+
+  } catch(err) {
+    clearInterval(inv);
+    document.getElementById('section-invest-decision').innerHTML = `
+      <div class="section-header"><h1 class="section-title">Go / No-Go Decision</h1></div>
+      <div class="error-box"><strong>Investment analysis failed:</strong> ${err.message}</div>`;
+    console.error(err);
+  }
+}
+
+function buildInvestPrompt(ticker, company, years) {
+  return `Perform a detailed investment analysis for ${company} (${ticker}). Use web search to find real, current financial data including the most recent LTM (last twelve months) figures.
+
+Return ONLY a valid JSON object with this exact structure:
+
+{
+  "ticker": "${ticker}",
+  "company": "${company}",
+  "as_of": "Q and year of most recent data",
+  "data_sheet": {
+    "market_growth": [
+      {"metric": "Revenue (LTM)", "value": "$X.XB", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Revenue Growth (1Y)", "value": "X%", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Revenue Growth (3Y CAGR)", "value": "X%", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Industry Growth Rate", "value": "X%", "flag": "neutral"},
+      {"metric": "Market Share", "value": "~X% or N/A", "flag": "neutral"},
+      {"metric": "End Market Exposure", "value": "X% cyclical", "flag": "neutral"}
+    ],
+    "revenue_quality": [
+      {"metric": "Recurring Revenue", "value": "X%", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Organic Growth", "value": "X%", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Customer Concentration (Top 1)", "value": "X%", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Backlog / Bookings Growth", "value": "X%", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Contract Length", "value": "X yrs or N/A", "flag": "neutral"}
+    ],
+    "profitability": [
+      {"metric": "Gross Margin", "value": "X%", "flag": "pos|neg|warn|neutral"},
+      {"metric": "EBITDA Margin", "value": "X%", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Operating Margin", "value": "X%", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Net Margin", "value": "X%", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Incremental EBITDA Margin", "value": "X%", "flag": "pos|neg|warn|neutral"}
+    ],
+    "cash_flow": [
+      {"metric": "Free Cash Flow (LTM)", "value": "$X.XB", "flag": "pos|neg|warn|neutral"},
+      {"metric": "FCF Margin", "value": "X%", "flag": "pos|neg|warn|neutral"},
+      {"metric": "FCF Conversion", "value": "X%", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Cash from Operations", "value": "$X.XB", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Stock-Based Comp (% rev)", "value": "X%", "flag": "pos|neg|warn|neutral"}
+    ],
+    "balance_sheet": [
+      {"metric": "Cash & Equivalents", "value": "$X.XB", "flag": "neutral"},
+      {"metric": "Total Debt", "value": "$X.XB", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Net Debt", "value": "$X.XB", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Net Debt / EBITDA", "value": "X.Xx", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Interest Coverage", "value": "X.Xx", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Debt Maturity", "value": "X yrs avg", "flag": "neutral"}
+    ],
+    "efficiency": [
+      {"metric": "ROIC", "value": "X%", "flag": "pos|neg|warn|neutral"},
+      {"metric": "ROE", "value": "X%", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Asset Turnover", "value": "X.Xx", "flag": "neutral"},
+      {"metric": "Revenue per Employee", "value": "$XXXk", "flag": "neutral"},
+      {"metric": "CapEx (% revenue)", "value": "X%", "flag": "pos|neg|warn|neutral"}
+    ],
+    "growth_efficiency": [
+      {"metric": "Reinvestment Rate", "value": "X%", "flag": "neutral"},
+      {"metric": "R&D (% revenue)", "value": "X%", "flag": "neutral"},
+      {"metric": "Sales & Marketing (% rev)", "value": "X%", "flag": "neutral"}
+    ],
+    "competitive": [
+      {"metric": "Gross Margin Trend", "value": "↑ / ↓ / flat", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Market Share Trend", "value": "↑ / ↓ / stable", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Retention / Churn", "value": "X% or N/A", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Pricing Power", "value": "High / Medium / Low", "flag": "pos|neg|warn|neutral"}
+    ],
+    "valuation": [
+      {"metric": "EV / Revenue", "value": "X.Xx", "flag": "pos|neg|warn|neutral"},
+      {"metric": "EV / EBITDA", "value": "X.Xx", "flag": "pos|neg|warn|neutral"},
+      {"metric": "P/E (NTM)", "value": "X.Xx", "flag": "pos|neg|warn|neutral"},
+      {"metric": "FCF Yield", "value": "X%", "flag": "pos|neg|warn|neutral"},
+      {"metric": "PEG Ratio", "value": "X.Xx", "flag": "pos|neg|warn|neutral"},
+      {"metric": "vs Peers (premium/discount)", "value": "+/-X%", "flag": "pos|neg|warn|neutral"}
+    ],
+    "market_signals": [
+      {"metric": "52-Week Position", "value": "X% from high", "flag": "neutral"},
+      {"metric": "Beta", "value": "X.Xx", "flag": "neutral"},
+      {"metric": "Insider Ownership", "value": "X%", "flag": "neutral"},
+      {"metric": "Insider Activity (6mo)", "value": "Net buying/selling", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Institutional Ownership", "value": "X%", "flag": "neutral"}
+    ],
+    "mgmt_capital": [
+      {"metric": "ROIC Trend", "value": "↑ / ↓ / flat", "flag": "pos|neg|warn|neutral"},
+      {"metric": "M&A Track Record", "value": "Good / Mixed / Poor", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Buybacks (shares reduced)", "value": "X% over X yrs", "flag": "pos|neg|warn|neutral"},
+      {"metric": "Dividend Yield", "value": "X%", "flag": "neutral"},
+      {"metric": "Guidance Accuracy", "value": "Beat / Miss trend", "flag": "pos|neg|warn|neutral"}
+    ]
+  },
+  "scoring": [
+    {"category": "Market + Growth", "weight": 0.15, "score": 1.0-5.0, "weighted": 0.0, "rationale": "1 sentence honest rationale."},
+    {"category": "Revenue Quality", "weight": 0.10, "score": 1.0-5.0, "weighted": 0.0, "rationale": "1 sentence."},
+    {"category": "Profitability", "weight": 0.15, "score": 1.0-5.0, "weighted": 0.0, "rationale": "1 sentence."},
+    {"category": "Cash Flow", "weight": 0.20, "score": 1.0-5.0, "weighted": 0.0, "rationale": "1 sentence."},
+    {"category": "Balance Sheet", "weight": 0.10, "score": 1.0-5.0, "weighted": 0.0, "rationale": "1 sentence."},
+    {"category": "ROIC / Efficiency", "weight": 0.15, "score": 1.0-5.0, "weighted": 0.0, "rationale": "1 sentence."},
+    {"category": "Competitive Moat", "weight": 0.10, "score": 1.0-5.0, "weighted": 0.0, "rationale": "1 sentence."},
+    {"category": "Valuation", "weight": 0.05, "score": 1.0-5.0, "weighted": 0.0, "rationale": "1 sentence."}
+  ],
+  "total_score": 0.0,
+  "decision": "GO|CONDITIONAL_GO|WATCHLIST|NO_GO",
+  "decision_rationale": "2-3 sentences explaining the decision with specific numbers.",
+  "hard_stops": [],
+  "ic_output": {
+    "position_size": "X–Y%",
+    "snapshot": {
+      "revenue_growth": "X%",
+      "ebitda_margin": "X%",
+      "fcf_yield": "X%",
+      "roic": "X%",
+      "net_debt_ebitda": "X.Xx",
+      "valuation": "EV/EBITDA X.Xx"
+    },
+    "thesis": ["Bullet 1: core reason to own.", "Bullet 2: key growth driver.", "Bullet 3: mispricing or edge."],
+    "risks": ["Risk 1.", "Risk 2.", "Risk 3."],
+    "catalysts": ["Catalyst 1.", "Catalyst 2."],
+    "returns": {
+      "base_case": "+X%",
+      "base_desc": "brief scenario",
+      "upside_case": "+X%",
+      "upside_desc": "brief scenario",
+      "downside_case": "-X%",
+      "downside_desc": "brief scenario"
+    },
+    "simple_filter": "One sentence: would you put 10-20% of your portfolio here and why or why not."
+  }
+}`;
+}
+
+function renderInvestAll(d) {
+  renderDecision(d);
+  renderDataSheet(d);
+  renderScoringDetail(d);
+  renderIC(d);
+}
+
+// DECISION BANNER + SCORECARD
+function renderDecision(d) {
+  const score = d.total_score || 0;
+  const decision = d.decision || 'WATCHLIST';
+  const cls = { GO:'go', CONDITIONAL_GO:'conditional', WATCHLIST:'watchlist', NO_GO:'nogo' }[decision] || 'watchlist';
+  const label = { GO:'🟢 GO', CONDITIONAL_GO:'🟡 Conditional Go', WATCHLIST:'⚠️ Watchlist', NO_GO:'🔴 No-Go' }[decision] || decision;
+  const sublabel = {
+    GO: 'Add / Buy · Strong conviction position',
+    CONDITIONAL_GO: 'Starter position · Requires specific thesis or catalyst',
+    WATCHLIST: 'Interesting but not compelling · Wait for entry or inflection',
+    NO_GO: 'Do not invest at current risk/return profile'
+  }[decision] || '';
+
+  const bannerContainer = document.getElementById('decision-banner-container');
+  if (!bannerContainer) return;
+
+  const stops = d.hard_stops?.length ? `<div style="margin-top:8px;">${d.hard_stops.map(s=>`<div style="font-size:12px;color:#dc2626;margin-top:4px;">❌ ${s}</div>`).join('')}</div>` : '';
+
+  bannerContainer.innerHTML = `
+    <div class="decision-banner ${cls}">
+      <div class="decision-verdict">${label}</div>
+      <div class="decision-body">
+        <p><strong>${sublabel}</strong></p>
+        <p style="margin-top:6px;">${d.decision_rationale || ''}</p>
+        ${stops}
+      </div>
+      <div class="decision-score-block">
+        <div class="decision-score-num">${score.toFixed(1)}</div>
+        <div class="decision-score-label">out of 5.0</div>
+      </div>
+    </div>`;
+
+  // Scorecard rows
+  const tbody = document.getElementById('score-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  let totalW = 0;
+  (d.scoring || []).forEach(row => {
+    const s = row.score || 0;
+    const w = row.weighted || (s * row.weight);
+    totalW += w;
+    const dotClass = s >= 4 ? 'high' : s >= 3 ? 'mid' : 'low';
+    const dots = [1,2,3,4,5].map(i => `<div class="score-dot ${i<=Math.round(s)?'filled '+dotClass:''}"></div>`).join('');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${row.category}</strong></td>
+      <td>
+        <div class="weight-bar-wrap"><div class="weight-bar-fill" style="width:${row.weight*100}%"></div></div>
+        ${Math.round(row.weight*100)}%
+      </td>
+      <td>
+        <div class="score-dots">${dots}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${s.toFixed(1)} / 5.0</div>
+      </td>
+      <td><strong>${w.toFixed(2)}</strong></td>
+      <td style="color:var(--text-secondary);">${row.rationale || ''}</td>`;
+    tbody.appendChild(tr);
+  });
+  // Total row
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td colspan="3" style="text-align:right;font-weight:700;">TOTAL WEIGHTED SCORE</td><td colspan="2" style="font-weight:700;font-size:16px;">${score.toFixed(2)} / 5.00</td>`;
+  tbody.appendChild(tr);
+}
+
+// DATA SHEET
+function renderDataSheet(d) {
+  const container = document.getElementById('data-grid-container');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const sections = [
+    { label: 'A. Market + Growth', key: 'market_growth' },
+    { label: 'B. Revenue Quality', key: 'revenue_quality' },
+    { label: 'C. Profitability', key: 'profitability' },
+    { label: 'D. Cash Flow ⚡', key: 'cash_flow' },
+    { label: 'E. Balance Sheet', key: 'balance_sheet' },
+    { label: 'F. Efficiency + Returns', key: 'efficiency' },
+    { label: 'G. Growth Efficiency', key: 'growth_efficiency' },
+    { label: 'H. Competitive Signals', key: 'competitive' },
+    { label: 'I. Valuation', key: 'valuation' },
+    { label: 'J. Market Signals', key: 'market_signals' },
+    { label: 'K. Management + Capital', key: 'mgmt_capital' },
+  ];
+
+  sections.forEach(sec => {
+    const metrics = d.data_sheet?.[sec.key] || [];
+    if (!metrics.length) return;
+    const card = document.createElement('div');
+    card.className = 'data-card';
+    card.innerHTML = `<div class="data-card-label">${sec.label}</div>` +
+      metrics.map(m => `
+        <div class="data-row">
+          <span class="dname">${m.metric}</span>
+          <span class="dval ${m.flag==='pos'?'pos':m.flag==='neg'?'neg':m.flag==='warn'?'warn':''}">${m.value}</span>
+        </div>`).join('');
+    container.appendChild(card);
+  });
+}
+
+// SCORING DETAIL
+function renderScoringDetail(d) {
+  const container = document.getElementById('scoring-detail-container');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const thresholds = document.createElement('div');
+  thresholds.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;';
+  thresholds.innerHTML = `
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:14px;text-align:center;">
+      <div style="font-size:18px;font-weight:700;color:#15803d;">≥ 4.0</div>
+      <div style="font-size:11px;color:#15803d;margin-top:4px;font-weight:600;">🟢 GO</div>
+    </div>
+    <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:14px;text-align:center;">
+      <div style="font-size:18px;font-weight:700;color:#92400e;">3.3–3.9</div>
+      <div style="font-size:11px;color:#92400e;margin-top:4px;font-weight:600;">🟡 Conditional</div>
+    </div>
+    <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:14px;text-align:center;">
+      <div style="font-size:18px;font-weight:700;color:#c2410c;">2.8–3.2</div>
+      <div style="font-size:11px;color:#c2410c;margin-top:4px;font-weight:600;">⚠️ Watchlist</div>
+    </div>
+    <div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:14px;text-align:center;">
+      <div style="font-size:18px;font-weight:700;color:#dc2626;">< 2.8</div>
+      <div style="font-size:11px;color:#dc2626;margin-top:4px;font-weight:600;">🔴 No-Go</div>
+    </div>`;
+  container.appendChild(thresholds);
+
+  (d.scoring || []).forEach(row => {
+    const s = row.score || 0;
+    const dotClass = s >= 4 ? 'high' : s >= 3 ? 'mid' : 'low';
+    const dots = [1,2,3,4,5].map(i => `<div class="score-dot" style="width:18px;height:18px;${i<=Math.round(s)?`background:${dotClass==='high'?'#16a34a':dotClass==='mid'?'#ca8a04':'#dc2626'}`:''};"></div>`).join('');
+    const card = document.createElement('div');
+    card.style.cssText = 'background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin-bottom:12px;';
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:14px;">${row.category}</strong>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="score-dots">${dots}</div>
+          <span style="font-size:20px;font-weight:700;color:${dotClass==='high'?'#16a34a':dotClass==='mid'?'#ca8a04':'#dc2626'}">${s.toFixed(1)}</span>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Weight: ${Math.round(row.weight*100)}% · Contribution: ${(s*row.weight).toFixed(2)}</div>
+      <div style="font-size:13px;color:var(--text-secondary);">${row.rationale || ''}</div>`;
+    container.appendChild(card);
+  });
+}
+
+// IC OUTPUT
+function renderIC(d) {
+  const ic = d.ic_output || {};
+  const container = document.getElementById('ic-container');
+  if (!container) return;
+
+  const decision = d.decision || 'WATCHLIST';
+  const cls = { GO:'go', CONDITIONAL_GO:'conditional', WATCHLIST:'watchlist', NO_GO:'nogo' }[decision] || 'watchlist';
+  const label = { GO:'🟢 GO', CONDITIONAL_GO:'🟡 Conditional Go', WATCHLIST:'⚠️ Watchlist', NO_GO:'🔴 No-Go' }[decision];
+
+  const snap = ic.snapshot || {};
+  const ret = ic.returns || {};
+
+  container.innerHTML = `
+    <div class="decision-banner ${cls}" style="margin-bottom:24px;">
+      <div class="decision-verdict">${label}</div>
+      <div class="decision-body">
+        <p><strong>Score: ${d.total_score?.toFixed(1) || '—'} / 5.0</strong> · Position Size: ${ic.position_size || 'TBD'}</p>
+        <p style="margin-top:6px;font-style:italic;">${ic.simple_filter || ''}</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;">
+      ${[
+        ['Revenue Growth', snap.revenue_growth],
+        ['EBITDA Margin', snap.ebitda_margin],
+        ['FCF Yield', snap.fcf_yield],
+        ['ROIC', snap.roic],
+        ['Net Debt / EBITDA', snap.net_debt_ebitda],
+        ['Valuation', snap.valuation],
+      ].map(([k,v]) => `
+        <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-bottom:4px;">${k}</div>
+          <div style="font-size:18px;font-weight:600;color:var(--text-primary);">${v || '—'}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="ic-section">
+      <div class="ic-section-title">🧠 Thesis (3 bullets)</div>
+      <ul class="ic-bullets">${(ic.thesis||[]).map(t=>`<li>${t}</li>`).join('')}</ul>
+    </div>
+
+    <div class="ic-section">
+      <div class="ic-section-title">⚠️ Risks</div>
+      <ul class="ic-bullets">${(ic.risks||[]).map(r=>`<li>${r}</li>`).join('')}</ul>
+    </div>
+
+    <div class="ic-section">
+      <div class="ic-section-title">🎯 Catalysts</div>
+      <ul class="ic-bullets">${(ic.catalysts||[]).map(c=>`<li>${c}</li>`).join('')}</ul>
+    </div>
+
+    <div class="ic-section">
+      <div class="ic-section-title">💰 Expected Outcome</div>
+      <div class="return-grid">
+        <div class="return-card base">
+          <div class="ret-label">Base Case</div>
+          <div class="ret-val">${ret.base_case || '—'}</div>
+          <div class="ret-desc">${ret.base_desc || ''}</div>
+        </div>
+        <div class="return-card up">
+          <div class="ret-label">Upside</div>
+          <div class="ret-val">${ret.upside_case || '—'}</div>
+          <div class="ret-desc">${ret.upside_desc || ''}</div>
+        </div>
+        <div class="return-card down">
+          <div class="ret-label">Downside</div>
+          <div class="ret-val">${ret.downside_case || '—'}</div>
+          <div class="ret-desc">${ret.downside_desc || ''}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// Reset invest data when new company researched
+const _origRenderAll = renderAll;
+function renderAllWithReset(ticker, d) {
+  currentInvestData = null;
+  renderAll(ticker, d);
+}
+
+// Also trigger invest if mode is invest and new company loaded
+const _origRunResearch = runResearch;
+
+document.getElementById('ticker-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') runResearch();
+});
+
+// Animate tone bars when tone section becomes active
+const observer = new MutationObserver(() => {
+  document.querySelectorAll('#tone-bars .tone-bar-fill').forEach(bar => {
+    if (bar.style.width === '0%' || !bar.style.width) {
+      setTimeout(() => { bar.style.width = bar.dataset.width; }, 100);
+    }
+  });
+});
+observer.observe(document.getElementById('section-tone'), { attributes: true, attributeFilter: ['class'] });
+</script>
+
+</body>
+</html>
